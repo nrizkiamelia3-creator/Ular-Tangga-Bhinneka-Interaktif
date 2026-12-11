@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ular Tangga Bhinneka 1–50 · Game Interaktif Kelas IV SD</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg: #f8fafc;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #fefce8 55%, #f0fdf4 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    .title-group span {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #ffffff; }
+    .btn-green { background: var(--green); color: #ffffff; }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 2px solid var(--border); }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Board Container */
+    .board-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    .board-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      border: 3px solid #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .board-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .pawn-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .pawn {
+      position: absolute;
+      width: 3.4%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.72rem;
+      transform: translate(-50%, -50%);
+      transition: left 0.25s ease, top 0.25s ease;
+      z-index: 5;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .leg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Side Control Panel */
+    .side-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .turn-box {
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+    }
+    .turn-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .turn-name { font-size: 1.2rem; font-weight: 900; margin-top: 2px; }
+
+    .dice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .dice-face {
+      width: 78px;
+      height: 78px;
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 11px;
+      gap: 4px;
+      box-shadow: 0 5px 0 #cbd5e1;
+      transition: transform 0.15s ease;
+    }
+    .dice-face.rolling { transform: rotate(15deg) scale(1.08); }
+    .pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .pip.on { background: #0f172a; }
+    .pip.red { background: #dc2626; }
+
+    .roll-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.08rem;
+      border-radius: 12px;
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .p-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .p-row.active {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+    .status-log {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
+      color: var(--text);
+      min-height: 52px;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      border: 3px solid var(--primary);
+    }
+    .modal-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .modal-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .modal-box p {
+      margin: 0 0 14px 0;
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .modal-opts {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .m-opt {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .m-opt:hover:not(:disabled) { border-color: var(--blue); background: #eff6ff; }
+    .m-opt.right { border-color: var(--green); background: #dcfce7; color: #14532d; }
+    .m-opt.wrong { border-color: var(--red); background: #fee2e2; color: #7f1d1d; }
+    .modal-fb {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    @media (max-width: 860px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="title-group">
+      <h1>Ular Tangga Bhinneka Tunggal Ika (1–50)</h1>
+      <span>Kelas IV SD · Mode Offline 1 Perangkat Guru</span>
+    </div>
+    <div class="top-actions">
+      <select id="player-count" class="btn btn-outline" aria-label="Jumlah Kelompok">
+        <option value="2">2 Kelompok</option>
+        <option value="3">3 Kelompok</option>
+        <option value="4" selected>4 Kelompok</option>
+      </select>
+      <button class="btn btn-outline" id="btn-sound" type="button">Suara: Nyala</button>
+      <button class="btn btn-outline" id="btn-info-modal" type="button">Aturan &amp; Alternatif Cetak</button>
+      <button class="btn btn-amber" id="btn-restart" type="button">Ulangi</button>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <!-- BOARD -->
+    <section class="board-card">
+      <div class="board-stage">
+        <svg id="board-svg" class="board-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="pawn-layer" class="pawn-layer"></div>
+      </div>
+      <div class="legend-bar">
+        <span class="leg-pill"><span class="leg-dot" style="background:#16a34a;"></span>Tangga = Perilaku Baik (Naik)</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#dc2626;"></span>Ular = Pelanggaran (Turun)</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#2563eb;"></span>? Kartu Tahu</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#15803d;"></span>★ Kartu Aksi</span>
+        <span class="leg-pill"><span class="leg-dot" style="background:#d97706;"></span>♥ Kartu Sikap</span>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <aside class="side-card">
+      <div class="turn-box" id="turn-box">
+        <div class="turn-label">Giliran Bermain</div>
+        <div class="turn-name" id="turn-name">Kelompok Merah</div>
+      </div>
+
+      <div class="dice-area">
+        <div class="dice-face" id="dice-face"></div>
+        <button class="btn btn-primary roll-btn" id="btn-roll" type="button">Lempar Dadu!</button>
+      </div>
+
+      <div class="status-log" id="status-log">Klik "Lempar Dadu!" untuk memulai petualangan dari kotak 1.</div>
+
+      <div class="players-list" id="players-list"></div>
+    </aside>
+  </main>
+</div>
+
+<!-- POPUP MODAL -->
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal-box" id="modal-box">
+    <span class="modal-tag" id="m-tag">MISI</span>
+    <h2 id="m-title">Judul</h2>
+    <p id="m-desc">Deskripsi</p>
+    <div class="modal-opts" id="m-opts"></div>
+    <div class="modal-fb hidden" id="m-fb"></div>
+    <button class="btn btn-primary" id="m-close" type="button" style="width:100%;">Lanjutkan</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Audio
+  let soundOn = true;
+  let audioCtx = null;
+  function beep(freq, dur, type) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.11, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // Board Geometry (10x5, 1 bottom-left, 50 top-left)
+  function cellInfo(num) {
+    const idx = num - 1;
+    const rowB = Math.floor(idx / 10);
+    const pos = idx % 10;
+    const col = rowB % 2 === 0 ? pos : 9 - pos;
+    const x = col * 100;
+    const y = (4 - rowB) * 100;
+    return { col, rowB, x, y, cx: x + 50, cy: y + 50 };
+  }
+
+  const ladders = [
+    { from: 3, to: 22, label: 'Sapa Ramah', desc: 'Menyapa teman baru dari daerah lain dengan senyum dan ramah! Pionmu naik ke kotak 22.' },
+    { from: 12, to: 31, label: 'Hargai Adat', desc: 'Menghormati pakaian adat dan tradisi keluarga teman! Pionmu naik ke kotak 31.' },
+    { from: 20, to: 39, label: 'Hormat Ibadah', desc: 'Menjaga ketenangan saat teman berbeda agama sedang berdoa! Pionmu naik ke kotak 39.' },
+    { from: 28, to: 47, label: 'Kerja Sama', desc: 'Bekerja sama dalam piket kelas tanpa membeda-bedakan suku! Pionmu naik ke kotak 47.' }
+  ];
+
+  const snakes = [
+    { from: 17, to: 6, label: 'Ejek Logat', desc: 'Menertawakan logat bicara bahasa daerah teman membuat teman sedih. Pion turun ke kotak 6.' },
+    { from: 26, to: 15, label: 'Pilih Teman', desc: 'Hanya mau berteman dengan yang satu suku saja merusak kerukunan. Pion turun ke kotak 15.' },
+    { from: 36, to: 24, label: 'Ganggu Ibadah', desc: 'Berisik saat teman sedang beribadah adalah sikap tidak toleran. Pion turun ke kotak 24.' },
+    { from: 48, to: 34, label: 'Paksa Adat', desc: 'Memaksakan kebiasaan sendiri kepada teman berbeda budaya. Pion turun ke kotak 34.' }
+  ];
+
+  const missionSquares = {
+    5: 'TAHU', 9: 'AKSI', 14: 'SIKAP',
+    21: 'TAHU', 29: 'AKSI', 33: 'SIKAP',
+    40: 'TAHU', 44: 'AKSI', 46: 'SIKAP'
+  };
+
+  const cards = {
+    TAHU: [
+      { q: 'Di kelas kita ada teman dari suku Sasak, Samawa, dan Mbojo. Apa arti keberagaman suku tersebut?', opts: ['Semua suku setara dan saling melengkapi', 'Hanya satu suku yang boleh jadi ketua', 'Harus bermain terpisah-pisah'], ans: 0, ok: 'Benar! Semua suku bangsa setara sebagai bagian dari Indonesia.' },
+      { q: 'Mengapa kita memakai bahasa Indonesia di kelas meski punya bahasa daerah masing-masing?', opts: ['Supaya bahasa daerah dilupakan', 'Karena bahasa Indonesia adalah bahasa persatuan agar semua mengerti', 'Karena bahasa daerah tidak penting'], ans: 1, ok: 'Tepat! Bahasa daerah dijaga, bahasa Indonesia mempersatukan.' },
+      { q: 'Pasangan agama dan tempat ibadah yang tepat adalah...', opts: ['Hindu - Masjid', 'Islam - Pura', 'Hindu - Pura dan Islam - Masjid'], ans: 2, ok: 'Betul! Islam di Masjid, Hindu di Pura, Kristen/Katolik di Gereja, Buddha di Vihara, Konghucu di Klenteng.' }
+    ],
+    AKSI: [
+      { q: 'Ada teman pindahan yang logat daerahnya masih kental saat membaca. Apa aksi terbaikmu?', opts: ['Menirukan logatnya agar lucu', 'Menyapa ramah dan mengajaknya bermain bersama', 'Mendiamkannya saja'], ans: 1, ok: 'Hebat! Sekarang praktikkan 1 kalimat sapaan ramah bersama kelompokmu!' },
+      { q: 'Kelompokmu memilih makanan untuk acara kelas, tapi ada teman yang pantang makanan tertentu karena agamanya. Solusinya?', opts: ['Memilih makanan yang aman untuk semua anggota', 'Menyuruh teman itu tidak usah makan', 'Membatalkan acara'], ans: 0, ok: 'Adil sekali! Sebutkan 1 contoh makanan yang aman untuk semua!' },
+      { q: 'Dua temanmu salah paham karena arti kata bahasa daerah berbeda. Bagaimana cara menengahinya?', opts: ['Membela teman yang satu suku', 'Mendengarkan keduanya dan menjelaskan dengan tenang', 'Membiarkan mereka bertengkar'], ans: 1, ok: 'Keren! Ucapkan 1 kalimat penengah yang santun!' }
+    ],
+    SIKAP: [
+      { q: 'Jika ada teman ditertawakan karena pakaian adat atau logatnya, bagaimana sikap empatimu?', promptOnly: true, guide: 'Ceritakan di depan teman bagaimana cara membelanya dengan santun!' },
+      { q: 'Saat teman berbeda agama berdoa di dekatmu, sikap tertib apa yang kamu lakukan?', promptOnly: true, guide: 'Ceritakan contoh sikap tenang dan menghormati!' },
+      { q: 'Sebutkan satu janji sikap baik menghargai perbedaan yang akan kamu lakukan hari ini!', promptOnly: true, guide: 'Sampaikan janjimu dengan jujur untuk mendapatkan +1 Bintang Sikap!' }
+    ]
+  };
+
+  function drawBoardSVG() {
+    const svg = document.getElementById('board-svg');
+    const palette = ['#f8fafc', '#fefce8', '#f0fdf4', '#eff6ff', '#fdf4ff'];
+    const ladderMap = Object.fromEntries(ladders.map(l => [l.from, l]));
+    const snakeMap = Object.fromEntries(snakes.map(s => [s.from, s]));
+    const cells = [], paths = [], labels = [];
+
+    for (let n = 1; n <= 50; n++) {
+      const c = cellInfo(n);
+      let bg = palette[(c.rowB * 3 + c.col) % palette.length];
+      if (n === 1) bg = '#bbf7d0';
+      else if (n === 50) bg = '#fde68a';
+      else if (ladderMap[n]) bg = '#dcfce7';
+      else if (snakeMap[n]) bg = '#fee2e2';
+      else if (missionSquares[n] === 'TAHU') bg = '#dbeafe';
+      else if (missionSquares[n] === 'AKSI') bg = '#dcfce7';
+      else if (missionSquares[n] === 'SIKAP') bg = '#fef3c7';
+
+      cells.push(`<rect x="${c.x}" y="${c.y}" width="100" height="100" fill="${bg}" stroke="#334155" stroke-width="2"/>`);
+      labels.push(`<rect x="${c.x+4}" y="${c.y+4}" width="32" height="22" rx="4" fill="rgba(255,255,255,0.88)"/><text x="${c.x+8}" y="${c.y+21}" font-size="17" font-weight="800" fill="#0f172a">${n}</text>`);
+
+      if (n === 1) {
+        labels.push(`<text x="${c.cx}" y="${c.y+72}" text-anchor="middle" font-size="20" font-weight="900" fill="#15803d">START</text>`);
+      } else if (n === 50) {
+        labels.push(`<text x="${c.cx}" y="${c.y+72}" text-anchor="middle" font-size="19" font-weight="900" fill="#b45309">FINISH</text>`);
+      } else if (ladderMap[n]) {
+        labels.push(`<rect x="${c.x+4}" y="${c.y+74}" width="92" height="22" rx="4" fill="#15803d"/><text x="${c.cx}" y="${c.y+89}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">▲ ${ladderMap[n].label}</text>`);
+      } else if (snakeMap[n]) {
+        labels.push(`<rect x="${c.x+4}" y="${c.y+74}" width="92" height="22" rx="4" fill="#dc2626"/><text x="${c.cx}" y="${c.y+89}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">▼ ${snakeMap[n].label}</text>`);
+      } else if (missionSquares[n]) {
+        const k = missionSquares[n];
+        const cfg = k === 'TAHU' ? ['#1d4ed8', '?'] : (k === 'AKSI' ? ['#15803d', '★'] : ['#d97706', '♥']);
+        labels.push(`<circle cx="${c.cx}" cy="${c.y+48}" r="15" fill="#fff" stroke="${cfg[0]}" stroke-width="2.5"/><text x="${c.cx}" y="${c.y+54}" text-anchor="middle" font-size="18" font-weight="900" fill="${cfg[0]}">${cfg[1]}</text><rect x="${c.x+6}" y="${c.y+74}" width="88" height="21" rx="4" fill="${cfg[0]}"/><text x="${c.cx}" y="${c.y+88}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${k}</text>`);
+      }
+    }
+
+    // Ladders
+    ladders.forEach((l, i) => {
+      const a = cellInfo(l.from), b = cellInfo(l.to);
+      const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len, px = -uy * 12, py = ux * 12;
+      const sx1 = a.cx + ux * 16, sy1 = a.cy + uy * 16, sx2 = b.cx - ux * 16, sy2 = b.cy - uy * 16;
+      const col = i % 2 === 0 ? '#d97706' : '#0284c7';
+      paths.push(`<line x1="${sx1+px}" y1="${sy1+py}" x2="${sx2+px}" y2="${sy2+py}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity="0.9"/>`);
+      paths.push(`<line x1="${sx1-px}" y1="${sy1-py}" x2="${sx2-px}" y2="${sy2-py}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity="0.9"/>`);
+      const rungs = Math.max(3, Math.floor(len / 42));
+      for (let r = 1; r < rungs; r++) {
+        const t = r / rungs, rx = sx1 + (sx2 - sx1) * t, ry = sy1 + (sy2 - sy1) * t;
+        paths.push(`<line x1="${rx+px}" y1="${ry+py}" x2="${rx-px}" y2="${ry-py}" stroke="${col}" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>`);
+      }
+    });
+
+    // Snakes
+    const sCols = ['#16a34a', '#dc2626', '#7c3aed', '#ea580c'];
+    snakes.forEach((s, i) => {
+      const a = cellInfo(s.from), b = cellInfo(s.to);
+      const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+      const sx = a.cx + ux * 10, sy = a.cy + uy * 10, ex = b.cx - ux * 12, ey = b.cy - uy * 12;
+      const mx = (sx + ex) / 2, my = (sy + ey) / 2, amp = 32;
+      const c1x = (sx + mx) / 2 + nx * amp, c1y = (sy + my) / 2 + ny * amp;
+      const d = `M ${sx} ${sy} Q ${c1x} ${c1y}, ${mx} ${my} T ${ex} ${ey}`;
+      const col = sCols[i % sCols.length];
+      paths.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" opacity="0.9"/>`);
+      paths.push(`<path d="${d}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 14" opacity="0.7"/>`);
+      paths.push(`<circle cx="${sx}" cy="${sy}" r="13" fill="${col}" stroke="#0f172a" stroke-width="2"/><circle cx="${sx-4}" cy="${sy-3}" r="2.5" fill="#fff"/><circle cx="${sx+4}" cy="${sy-3}" r="2.5" fill="#fff"/>`);
+    });
+
+    svg.innerHTML = cells.join('') + paths.join('') + labels.join('');
+  }
+
+  // Players & State
+  const basePlayers = [
+    { name: 'Kelompok Merah', short: 'M', color: '#dc2626', pos: 1, stars: 0 },
+    { name: 'Kelompok Biru', short: 'B', color: '#2563eb', pos: 1, stars: 0 },
+    { name: 'Kelompok Hijau', short: 'H', color: '#16a34a', pos: 1, stars: 0 },
+    { name: 'Kelompok Kuning', short: 'K', color: '#d97706', pos: 1, stars: 0 }
+  ];
+  let players = [];
+  let turn = 0;
+  let busy = false;
+  let gameOver = false;
+  let cardIdx = { TAHU: 0, AKSI: 0, SIKAP: 0 };
+
+  function initGame() {
+    const count = parseInt(document.getElementById('player-count').value, 10);
+    players = basePlayers.slice(0, count).map(p => ({ ...p, pos: 1, stars: 0 }));
+    turn = 0;
+    busy = false;
+    gameOver = false;
+    document.getElementById('btn-roll').disabled = false;
+    document.getElementById('status-log').textContent = 'Klik "Lempar Dadu!" untuk memulai petualangan dari kotak 1.';
+    renderDice(1);
+    renderPlayers();
+    renderPawns();
+  }
+
+  function renderDice(val) {
+    const map = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+    const face = document.getElementById('dice-face');
+    const pips = map[val] || [4];
+    face.innerHTML = Array.from({ length: 9 }, (_, i) => {
+      const on = pips.includes(i);
+      return `<div class="pip ${on ? (val === 1 ? 'on red' : 'on') : ''}"></div>`;
+    }).join('');
+  }
+
+  function renderPlayers() {
+    const cur = players[turn];
+    const tName = document.getElementById('turn-name');
+    tName.textContent = cur.name;
+    tName.style.color = cur.color;
+
+    document.getElementById('players-list').innerHTML = players.map((p, i) => `
+      <div class="p-row ${i === turn ? 'active' : ''}">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <span style="width:12px; height:12px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
+          ${p.name}
+        </span>
+        <span>Kotak ${p.pos} · ★ ${p.stars}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderPawns() {
+    const layer = document.getElementById('pawn-layer');
+    const offsets = [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]];
+    layer.innerHTML = players.map((p, i) => {
+      const c = cellInfo(p.pos);
+      const leftPct = (c.cx / 1000) * 100 + offsets[i][0];
+      const topPct = (c.cy / 500) * 100 + offsets[i][1];
+      return `<div class="pawn" style="left:${leftPct}%; top:${topPct}%; background:${p.color};">${p.short}</div>`;
+    }).join('');
+  }
+
+  function openModal(tagText, tagColor, title, desc, opts, onDone) {
+    const modal = document.getElementById('modal');
+    const tag = document.getElementById('m-tag');
+    const fb = document.getElementById('m-fb');
+    const optsEl = document.getElementById('m-opts');
+    const closeBtn = document.getElementById('m-close');
+
+    tag.textContent = tagText;
+    tag.style.background = tagColor;
+    document.getElementById('m-title').textContent = title;
+    document.getElementById('m-desc').textContent = desc;
+    fb.classList.add('hidden');
+    fb.textContent = '';
+    optsEl.innerHTML = '';
+
+    if (opts && opts.length) {
+      closeBtn.disabled = true;
+      opts.forEach((optText, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'm-opt';
+        b.textContent = optText;
+        b.addEventListener('click', () => {
+          optsEl.querySelectorAll('button').forEach(x => x.disabled = true);
+          onDone(idx, b, fb, closeBtn);
+        });
+        optsEl.appendChild(b);
+      });
+    } else {
+      closeBtn.disabled = false;
+      closeBtn.onclick = null;
+    }
+
+    closeBtn.onclick = () => {
+      modal.classList.add('hidden');
+      if (onDone && !opts) onDone();
+      else finishTurn();
+    };
+    modal.classList.remove('hidden');
+  }
+
+  function finishTurn() {
+    if (players[turn].pos >= 50) {
+      gameOver = true;
+      busy = false;
+      document.getElementById('btn-roll').disabled = true;
+      document.getElementById('status-log').textContent = players[turn].name + ' mencapai FINISH (Kotak 50)!';
+      beep(880, 0.35, 'triangle');
+      openModal('SELESAI!', '#d97706', players[turn].name + ' Menang!', 'Selamat! Semua kelompok telah belajar tentang keberagaman budaya, suku, bahasa, dan agama bersama-sama.', null, () => {});
+      return;
+    }
+    turn = (turn + 1) % players.length;
+    busy = false;
+    document.getElementById('btn-roll').disabled = false;
+    renderPlayers();
+  }
+
+  function handleLanding(p) {
+    const ladder = ladders.find(l => l.from === p.pos);
+    if (ladder) {
+      document.getElementById('status-log').textContent = `${p.name} naik tangga (${ladder.label}) ke kotak ${ladder.to}!`;
+      beep(740, 0.25, 'triangle');
+      p.pos = ladder.to;
+      renderPawns();
+      renderPlayers();
+      openModal('TANGGA PERILAKU BAIK ▲', '#16a34a', ladder.label, ladder.desc, null, finishTurn);
+      return;
+    }
+
+    const snake = snakes.find(s => s.from === p.pos);
+    if (snake) {
+      document.getElementById('status-log').textContent = `${p.name} terkena ular (${snake.label}) dan turun ke kotak ${snake.to}.`;
+      beep(210, 0.3, 'sawtooth');
+      p.pos = snake.to;
+      renderPawns();
+      renderPlayers();
+      openModal('ULAR PELANGGARAN ▼', '#dc2626', snake.label, snake.desc, null, finishTurn);
+      return;
+    }
+
+    const mKind = missionSquares[p.pos];
+    if (mKind) {
+      const pool = cards[mKind];
+      const item = pool[cardIdx[mKind] % pool.length];
+      cardIdx[mKind] += 1;
+      const col = mKind === 'TAHU' ? '#2563eb' : (mKind === 'AKSI' ? '#16a34a' : '#d97706');
+
+      if (item.promptOnly) {
+        p.stars += 1;
+        renderPlayers();
+        beep(660, 0.2, 'sine');
+        openModal('KARTU SIKAP ♥', col, 'Refleksi Jujur (+1 Bintang)', item.q + ' — ' + item.guide, null, finishTurn);
+      } else {
+        openModal('KARTU ' + mKind, col, 'Tantangan ' + mKind, item.q, item.opts, (chosen, btn, fb, closeBtn) => {
+          fb.classList.remove('hidden');
+          closeBtn.disabled = false;
+          if (chosen === item.ans) {
+            btn.classList.add('right');
+            p.stars += 1;
+            beep(784, 0.22, 'sine');
+            fb.textContent = item.ok + ' (+1 Bintang!)';
+          } else {
+            btn.classList.add('wrong');
+            beep(220, 0.22, 'sawtooth');
+            fb.textContent = 'Kurang tepat. ' + item.ok;
+          }
+          renderPlayers();
+        });
+      }
+      return;
+    }
+
+    finishTurn();
+  }
+
+  function rollDice() {
+    if (busy || gameOver) return;
+    busy = true;
+    document.getElementById('btn-roll').disabled = true;
+    const face = document.getElementById('dice-face');
+    face.classList.add('rolling');
+    beep(440, 0.08, 'triangle');
+
+    let ticks = 0;
+    const rollAnim = setInterval(() => {
+      renderDice(Math.floor(Math.random() * 6) + 1);
+      ticks += 1;
+      if (ticks >= 7) {
+        clearInterval(rollAnim);
+        face.classList.remove('rolling');
+        const rolled = Math.floor(Math.random() * 6) + 1;
+        renderDice(rolled);
+        const p = players[turn];
+        const target = Math.min(50, p.pos + rolled);
+        document.getElementById('status-log').textContent = `${p.name} melempar dadu ${rolled} dan melangkah ke kotak ${target}.`;
+
+        const hop = setInterval(() => {
+          if (p.pos < target) {
+            p.pos += 1;
+            beep(520 + p.pos * 4, 0.05, 'sine');
+            renderPawns();
+            renderPlayers();
+          } else {
+            clearInterval(hop);
+            handleLanding(p);
+          }
+        }, 230);
+      }
+    }, 75);
+  }
+
+  // Events
+  document.getElementById('btn-roll').addEventListener('click', rollDice);
+  document.getElementById('btn-restart').addEventListener('click', initGame);
+  document.getElementById('player-count').addEventListener('change', initGame);
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? 'Suara: Nyala' : 'Suara: Bisu';
+  });
+  document.getElementById('btn-info-modal').addEventListener('click', () => {
+    openModal(
+      'PANDUAN GURU & ALTERNATIF CETAK',
+      '#1e3a5f',
+      'Cara Main & Cadangan Non-Digital',
+      '1) Buka file HTML ini secara offline di laptop/HP guru (siswa tidak perlu HP). 2) Kelompok berdiskusi bersama, lalu perwakilan melempar dadu sesuai giliran. 3) Jika tidak ada proyektor atau listrik, cukup gunakan Kartu Misi Cetak (Tahu, Aksi, Sikap) dengan sistem estafet bintang di papan tulis—tanpa perlu membuat papan ular tangga fisik.',
+      null,
+      () => { busy = false; }
+    );
+  });
+
+  // Init
+  drawBoardSVG();
+  initGame();
+})();
+</script>
+</body>
+</html>
